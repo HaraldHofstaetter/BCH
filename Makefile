@@ -10,8 +10,10 @@ CFLAGS = -O3 -fPIC -march=native -fopenmp -Wall
 #CFLAGS = -g -fPIC -fsanitize=address -fsanitize=signed-integer-overflow -fsanitize=undefined -Wall  
 
 MAKE_SHARED_LIB = $(CC) -fopenmp -shared
+MAKE_STATIC_LIB = ar rcs 
 
 SHARED_LIB = libbch.so
+STATIC_LIB = libbch.a
 
 OBJS = phi.o expr.o lie_series.o lyndon.o rightnormed.o goldberg.o \
        convert_lyndon.o convert_rightnormed.o convert_hall.o \
@@ -29,14 +31,21 @@ convert_hall.c convert_lyndon.c: khash.h
 	$(CC) -c -o $@ $< $(CFLAGS)
 
 $(SHARED_LIB): $(OBJS)
-	$(MAKE_SHARED_LIB) -o $(SHARED_LIB) $(OBJS) 
+	$(MAKE_SHARED_LIB) -o $(SHARED_LIB) $(OBJS)
 
-bch: $(SHARED_LIB) bch.h bch.c 
+$(STATIC_LIB): $(OBJS)
+	$(MAKE_STATIC_LIB) $(STATIC_LIB) $(OBJS) 
+
+
+#bch: $(SHARED_LIB) bch.h bch.c 
+#	$(CC) $(CFLAGS) bch.c -o bch -L. -lbch
+
+bch: $(STATIC_LIB) bch.h bch.c 
 	$(CC) $(CFLAGS) bch.c -o bch -L. -lbch
 
 
 clean:
-	rm -f *.o $(SHARED_LIB) bch
+	rm -f *.o $(SHARED_LIB) $(STATIC_LIB) bch
 
 
 tables:	bch_lyndon_20.txt bch_rightnormed_20.txt bch_hall_20.txt
